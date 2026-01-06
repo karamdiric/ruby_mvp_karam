@@ -1,0 +1,60 @@
+<div class="field-item p-5 bg-gray-50 border border-gray-300 rounded-lg">
+  <%= f.hidden_field :_destroy %>
+
+  <div class="flex justify-between items-center mb-4">
+    <strong class="text-md font-semibold text-gray-900">Field</strong>
+    <%= render ButtonComponent.new(variant: :danger, size: :xs, type: :button, data: { action: "click->form-builder#removeField" }) do %>
+      Remove
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <%= render InputComponent.new(
+        form: f,
+        field: :label,
+        label: "Field Label",
+        wrapper: false,
+        placeholder: "e.g., Full Name",
+        required: true
+      ) %>
+    </div>
+
+    <div>
+      <%= render InputComponent.new(
+        form: f,
+        field: :field_type,
+        label: "Field Type",
+        field_type: :select,
+        wrapper: false,
+        options: [
+          ['Text', 'text'],
+          ['Number', 'number'],
+          ['Select (Dropdown)', 'select']
+        ],
+        required: true,
+        data: { action: "change->form-builder#toggleOptions" }
+      ) %>
+    </div>
+  </div>
+
+  <%= f.hidden_field :position %>
+
+  <div class="options-section" style="<%= f.object.field_type == 'select' ? '' : 'display: none;' %>">
+    <strong class="block my-2 text-sm font-medium text-gray-900">Options (for dropdown)</strong>
+    <div class="field-options-container space-y-2 mb-3">
+      <%= f.fields_for :field_options do |option_form| %>
+        <%= render 'option_fields', f: option_form %>
+      <% end %>
+    </div>
+    <%= render ButtonComponent.new(variant: :gray, size: :xs, type: :button, data: { action: "click->form-builder#addOption" }) do %>
+      + Add Option
+    <% end %>
+
+    <template class="option-template">
+      <%= f.fields_for :field_options, FieldOption.new, child_index: 'NEW_OPTION' do |option_form| %>
+        <%= render 'option_fields', f: option_form %>
+      <% end %>
+    </template>
+  </div>
+</div>

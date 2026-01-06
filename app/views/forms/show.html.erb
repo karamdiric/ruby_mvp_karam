@@ -1,0 +1,134 @@
+<div class="w-full max-w-5xl mx-auto px-4 py-8">
+  <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+    <div class="flex items-center gap-3">
+      <h1 class="text-3xl font-bold text-gray-900"><%= @form.title %></h1>
+      <% if @form.submissions.any? %>
+        <%= render BadgeComponent.new(color: :yellow, size: :md) do %>
+          Locked
+        <% end %>
+      <% end %>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <% unless @form.submissions.any? %>
+        <%= link_to edit_form_path(@form) do %>
+          <%= render ButtonComponent.new(variant: :gray, size: :sm) do %>
+            Edit
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= link_to fill_form_path(@form) do %>
+        <%= render ButtonComponent.new(variant: :success, size: :sm) do %>
+          Fill Form
+        <% end %>
+      <% end %>
+
+      <%= link_to form_submissions_path(@form) do %>
+        <%= render ButtonComponent.new(variant: :indigo, size: :sm) do %>
+          View Submissions
+        <% end %>
+      <% end %>
+
+      <%= link_to forms_path do %>
+        <%= render ButtonComponent.new(variant: :secondary, size: :sm) do %>
+          Back
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="bg-white border border-gray-200 rounded-lg shadow-md p-8 mb-6">
+    <h2 class="text-xl font-semibold text-gray-900 mb-6">Form Structure</h2>
+
+    <% if @form.fields.any? %>
+      <div class="space-y-4">
+        <% @form.fields.each_with_index do |field, index| %>
+          <div class="p-4 bg-gray-50 border border-gray-200 rounded-lg">
+            <div class="flex items-start gap-3">
+              <span class="flex-shrink-0 flex items-center justify-center w-8 h-8 text-sm font-semibold text-blue-800 bg-blue-100 rounded-full">
+                <%= index + 1 %>
+              </span>
+              <div class="flex-1 space-y-1 mt-1">
+                <div class="flex items-center gap-2">
+                  <strong class="text-md text-gray-900"><%= field.label %></strong>
+                  <% case field.field_type %>
+                  <% when 'text' %>
+                    <%= render BadgeComponent.new(color: :cyan) do %>
+                      Text
+                    <% end %>
+                  <% when 'number' %>
+                    <%= render BadgeComponent.new(color: :green) do %>
+                      Number
+                    <% end %>
+                  <% when 'select' %>
+                    <%= render BadgeComponent.new(color: :amber) do %>
+                      Select
+                    <% end %>
+                  <% end %>
+                </div>
+
+                <% if field.field_type == 'select' && field.field_options.any? %>
+                  <div class="mt-3 p-3 bg-white rounded border border-gray-200">
+                    <p class="text-sm font-medium text-gray-700 mb-2">Options:</p>
+                    <ul class="space-y-1">
+                      <% field.field_options.each do |option| %>
+                        <li class="text-sm text-gray-600 flex items-center">
+                          <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                          </svg>
+                          <%= option.label %> (<code class="text-xs bg-gray-100 px-1 py-0.5 rounded"><%= option.value %></code>)
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <p class="mt-4 text-gray-600">No fields added yet.</p>
+        <%= link_to edit_form_path(@form), class: "mt-3 inline-block" do %>
+          <%= render ButtonComponent.new(variant: :primary, size: :sm) do %>
+            Add fields
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="bg-white border border-gray-200 rounded-lg shadow-md p-6">
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">Form Metadata</h3>
+    <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Created</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @form.created_at.strftime("%B %d, %Y at %I:%M %p") %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Last Updated</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @form.updated_at.strftime("%B %d, %Y at %I:%M %p") %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Total Fields</dt>
+        <dd class="mt-1">
+          <%= render BadgeComponent.new(color: :blue) do %>
+            <%= @form.fields.count %>
+          <% end %>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Total Submissions</dt>
+        <dd class="mt-1">
+          <%= render BadgeComponent.new(color: :purple) do %>
+            <%= @form.submissions.count %>
+          <% end %>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>

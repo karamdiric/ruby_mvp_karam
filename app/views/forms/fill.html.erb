@@ -1,0 +1,61 @@
+<div class="w-full max-w-3xl mx-auto px-4 py-8">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2"><%= @form.title %></h1>
+    <p class="text-gray-600">Please fill out all required fields below.</p>
+  </div>
+
+  <%= form_with url: submit_form_path(@form), method: :post, local: true do |f| %>
+    <% if @submission&.errors&.any? %>
+      <div class="mb-6 p-4 text-sm text-red-800 rounded-lg bg-red-50 border border-red-300" role="alert">
+        <div class="font-medium mb-2">Please correct the following errors:</div>
+        <ul class="list-disc list-inside space-y-1">
+          <% @submission.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="space-y-6">
+      <% @form.fields.each do |field| %>
+        <div class="mb-6">
+          <label class="block mb-2 text-sm font-medium text-gray-900">
+            <%= field.label %>
+          </label>
+
+          <% case field.field_type %>
+          <% when 'text' %>
+            <%= text_field_tag "responses[#{field.id}]", nil,
+              class: "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5",
+              placeholder: "Enter #{field.label.downcase}" %>
+
+          <% when 'number' %>
+            <%= number_field_tag "responses[#{field.id}]", nil,
+              class: "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5",
+              placeholder: "Enter #{field.label.downcase}" %>
+
+          <% when 'select' %>
+            <%= select_tag "responses[#{field.id}]",
+              options_for_select(field.field_options.map { |opt| [opt.label, opt.value] }),
+              {
+                include_blank: "Select an option...",
+                class: "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+              } %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="mt-8 flex gap-3">
+      <%= render ButtonComponent.new(variant: :primary, type: :submit) do %>
+        Submit Form
+      <% end %>
+
+      <%= link_to forms_path do %>
+        <%= render ButtonComponent.new(variant: :secondary) do %>
+          Cancel
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,60 @@
+<div class="w-full max-w-4xl mx-auto" data-controller="form-builder">
+  <%= form_with(model: form, local: true, html: { novalidate: true }) do |f| %>
+    <% if form.errors.any? %>
+      <div class="flex p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50" role="alert">
+        <svg class="flex-shrink-0 inline w-4 h-4 me-3 mt-[2px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
+        </svg>
+        <div>
+          <span class="font-medium"><%= pluralize(form.errors.count, "error") %> prohibited this form from being saved:</span>
+          <ul class="mt-1.5 list-disc list-inside">
+            <% form.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    <% end %>
+
+    <%= render InputComponent.new(
+      form: f,
+      field: :title,
+      label: "Form Title",
+      placeholder: "Enter form title",
+      required: true
+    ) %>
+
+    <div class="mb-8">
+      <h3 class="text-lg font-medium text-gray-900 mb-4">Form Fields</h3>
+      <div data-form-builder-target="fieldsContainer" class="space-y-4">
+        <%= f.fields_for :fields do |field_form| %>
+          <%= render 'field_fields', f: field_form %>
+        <% end %>
+      </div>
+
+      <%= render ButtonComponent.new(variant: :gray, type: :button, class: "mt-4", data: { action: "click->form-builder#addField" }) do %>
+        + Add Field
+      <% end %>
+    </div>
+
+    <div class="flex gap-3">
+      <%= render ButtonComponent.new(variant: :primary, type: :submit) do %>
+        <%= f.object.new_record? ? 'Create Form' : 'Update Form' %>
+      <% end %>
+
+      <%= link_to forms_path do %>
+        <%= render ButtonComponent.new(variant: :secondary) do %>
+          Cancel
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <template data-form-builder-target="fieldTemplate">
+    <%= form_with(model: form, local: true) do |f| %>
+      <%= f.fields_for :fields, Field.new, child_index: 'NEW_RECORD' do |field_form| %>
+        <%= render 'field_fields', f: field_form %>
+      <% end %>
+    <% end %>
+  </template>
+</div>

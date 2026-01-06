@@ -1,0 +1,61 @@
+<div class="w-full max-w-6xl mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">Submissions for "<%= @form.title %>"</h1>
+      <p class="text-gray-600">
+        <%= render BadgeComponent.new(color: :blue, size: :md) do %>
+          <%= pluralize(@submissions.count, 'submission') %>
+        <% end %>
+      </p>
+    </div>
+
+    <div class="flex gap-3">
+      <%= link_to forms_path do %>
+        <%= render ButtonComponent.new(variant: :secondary) do %>
+          Back
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @submissions.any? %>
+    <div class="space-y-4">
+      <% @submissions.each do |submission| %>
+        <%= link_to form_submission_path(@form, submission), class: "block" do %>
+          <%= render CardComponent.new(hoverable: true) do %>
+            <div class="flex justify-between items-center">
+              <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-1">
+                  Submission #<%= submission.id %>
+                </h3>
+                <p class="text-sm text-gray-600">
+                  Submitted <%= time_ago_in_words(submission.created_at) %> ago
+                </p>
+              </div>
+              <div class="text-gray-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">No submissions yet</h3>
+      <p class="mt-1 text-sm text-gray-500">Get started by filling out the form.</p>
+      <div class="mt-6">
+        <%= link_to fill_form_path(@form) do %>
+          <%= render ButtonComponent.new(variant: :primary) do %>
+            Fill Form
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

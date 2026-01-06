@@ -1,0 +1,85 @@
+<div class="w-full max-w-6xl mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Forms</h1>
+    <%= link_to new_form_path do %>
+      <%= render ButtonComponent.new(variant: :success) do %>
+        New Form
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @forms.any? %>
+    <div class="grid gap-6">
+      <% @forms.each do |form| %>
+        <%= render CardComponent.new(hoverable: true) do %>
+          <h3 class="mb-2 text-2xl font-bold tracking-tight text-gray-900"><%= form.title %></h3>
+
+          <div class="flex gap-3 mb-4 text-sm text-gray-600">
+            <span>Created <%= time_ago_in_words(form.created_at) %> ago</span>
+            <span>•</span>
+            <%= render BadgeComponent.new(color: :blue) do %>
+              <%= pluralize(form.fields.count, 'field') %>
+            <% end %>
+            <span>•</span>
+            <%= render BadgeComponent.new(color: :purple) do %>
+              <%= pluralize(form.submissions.count, 'submission') %>
+            <% end %>
+            <% if form.submissions.any? %>
+              <span>•</span>
+              <%= render BadgeComponent.new(color: :yellow, size: :sm) do %>
+                Locked
+              <% end %>
+            <% end %>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <%= link_to form_path(form) do %>
+              <%= render ButtonComponent.new(variant: :primary, size: :sm) do %>
+                View
+              <% end %>
+            <% end %>
+
+            <% unless form.submissions.any? %>
+              <%= link_to edit_form_path(form) do %>
+                <%= render ButtonComponent.new(variant: :gray, size: :sm) do %>
+                  Edit
+                <% end %>
+              <% end %>
+            <% end %>
+
+            <%= link_to fill_form_path(form) do %>
+              <%= render ButtonComponent.new(variant: :info, size: :sm) do %>
+                Fill
+              <% end %>
+            <% end %>
+
+            <%= link_to form_submissions_path(form) do %>
+              <%= render ButtonComponent.new(variant: :indigo, size: :sm) do %>
+                Submissions
+              <% end %>
+            <% end %>
+
+            <%= link_to form_path(form),
+                        data: { turbo_method: :delete, turbo_confirm: "Are you sure?" } do %>
+              <%= render ButtonComponent.new(variant: :danger, size: :sm) do %>
+                Delete
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-16">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+      <p class="mt-4 text-lg text-gray-600">No forms yet. Create your first form!</p>
+      <%= link_to new_form_path, class: "mt-6 inline-block" do %>
+        <%= render ButtonComponent.new(variant: :success) do %>
+          Create Form
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

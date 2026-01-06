@@ -1,0 +1,19 @@
+<div class="option-item flex gap-2 items-center">
+  <%= f.hidden_field :_destroy %>
+  <%= render InputComponent.new(
+    form: f,
+    field: :label,
+    wrapper: false,
+    placeholder: "Option Label (e.g., Small)"
+  ) %>
+  <%= render InputComponent.new(
+    form: f,
+    field: :value,
+    wrapper: false,
+    placeholder: "Option Value (e.g., S)"
+  ) %>
+  <%= f.hidden_field :position %>
+  <%= render ButtonComponent.new(variant: :danger, size: :sm, type: :button, class: "flex-shrink-0", data: { action: "click->form-builder#removeOption" }) do %>
+    ×
+  <% end %>
+</div>
